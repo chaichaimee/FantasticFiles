@@ -1,162 +1,287 @@
-# NVDA Add-on Scons Template
+<p align="center">
+  <img src="https://www.nvaccess.org/files/nvda/documentation/userGuide/images/nvda.ico" alt="NVDA Logo" width="120">
+</p>
 
-IMPORTANT: as of December 1, 2025, nvdaaddons/addonTemplate repository is archived. Please use nvaccess/addonTemplate repository.
+# FantasticFiles
 
-This package contains a basic template structure for NVDA add-on development, building, distribution and localization.
-For details about NVDA add-on development, please see the [NVDA Add-on Development Guide](https://github.com/nvdaaddons/DevGuide/wiki/NVDA-Add-on-Development-Guide).
-The NVDA add-on development/discussion list [is here](https://nvda-addons.groups.io/g/nvda-addons)
-Information specific to NV Access add-on store [can be found here](https://github.com/nvaccess/addon-datastore).
+<br>
 
-Copyright (C) 2012-2025 NVDA Add-on team contributors.
+<p align="center">Your keyboard-driven command center for File Explorer — manage, transfer, rename, and edit files without ever touching the mouse.</p>
 
-This package is distributed under the terms of the GNU General Public License, version 2 or later. Please see the file COPYING.txt for further details.
+<br>
 
-[alekssamos](https://github.com/alekssamos/) added automatic package of add-ons through Github Actions.
+<p align="center"><b>author:</b> chai chaimee</p>
 
-For details about Github Actions, see the [Workflow syntax for GitHub Actions](https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions).
+<p align="center"><b>url:</b> https://github.com/chaichaimee/FantasticFiles</p>
 
-Copyright (C) 2022 alekssamos
+<br>
+
+## Introduction
+
+FantasticFiles is an NVDA add-on that turns Windows File Explorer (and the Desktop) into a fast, entirely keyboard-accessible file management workstation.
+
+<br>
+
+Instead of digging through ribbon menus and context menus with a mouse, FantasticFiles gives you a single accessible menu — reachable with one hotkey — packed with tools for renaming files in bulk, converting text case, sorting the lines inside text files, editing lines across many files at once, and moving or copying files and folders using simple, repeatable tap patterns.
+
+<br>
+
+It also lets you save "Task Shortcuts" — one-click favorite copy/move/mirror jobs between folders you use often — so repetitive file transfers become a single keypress.
+
+<br>
+
+All tools only become active when you are focused in File Explorer or on the Windows Desktop, so the add-on stays out of your way everywhere else.
+
+<br>
+
+### Hot Keys
+
+> **Windows+F**  
+> Single Tap : Open the FantasticFiles menu  
+> Double Tap (within 0.5 seconds) : Open Task Shortcuts (your saved favorite copy/move/mirror jobs)
+
+> **Control+Shift+F**  
+> Single Tap : Copy Inside (copies the text content of selected files to the clipboard)  
+> Double Tap : Paste Inside (overwrites selected files' content with clipboard text)  
+> Triple Tap : Paste Append Inside (appends clipboard text to the end of selected files)  
+> Quadruple Tap : Delete Inside (empties the content of selected files)
+
+> **Alt+Windows+C**  
+> Single Tap : Set current selection as the copy source  
+> Double Tap : Set current selection as the move (cut) source  
+> Triple Tap (or more) : Paste the pending source into the currently focused folder
+
+> **Control+Shift+G**  
+> Single Tap : Run Smart Line Editor — applies your saved or last-used insert/replace/remove line action to the selected files
+
+> **How tap counting works:** These hotkeys are "multi-tap" gestures. Pressing the same key combination again within a short time window (0.5 seconds for Windows+F and Control+Shift+F, 0.5 seconds for Alt+Windows+C) increases the tap count and switches to a different action. Waiting past the window, or performing the final action, resets the counter for next time.
+
+<br>
 
 ## Features
 
-This template provides the following features you can use during NVDA add-on development and packaging:
+### 1. FantasticFiles Menu (Windows+F, single tap)
 
-* Automatic add-on package creation, with naming and version loaded from a centralized build variables file (buildVars.py) or command-line interface.
-	* See packaging section for details on using command-line switches when packaging add-ons with custom version information.
-	* This process will happen automatically when receiving a pull request, and there is also the possibility of manual launch.
-	* To let the workflow run automatically when pushing to main or master (development) branch, remove the comment for branches line in GitHub Actions (`.github/workflows/build_addon.yml`).
-	* If you have created a tag (E.G.: `git tag v1.0 && git push --tag`), then a release will be automatically created and the add-on file will be uploaded as an asset.
-	* Otherwise, with normal commits or with manual startup, you can download the artifacts from the Actions page of your repository.
-* Manifest file creation using a template (manifest.ini.tpl). Build variables are replaced on this template. See below for add-on manifest specification.
-* Compilation of gettext mo files before distribution, when needed.
-	* To generate a gettext pot file, please run `scons pot`. An `addon-name.pot` file will be created with all gettext messages for your add-on. You need to check the `buildVars.i18nSources` variable to comply with your requirements.
-* Automatic generation of manifest localization files directly from gettext po files. Please make sure buildVars.py is included in i18nFiles.
-* Automatic generation of HTML documents from markdown (.md) files, to manage documentation in different languages.
+Opens an accessible, arrow-key-navigable popup menu built specifically for the current selection in File Explorer or the Desktop. The menu only appears when you are actually focused in Explorer or on the Desktop; otherwise you'll hear "This function is only available in File Explorer or Desktop."
 
-In addition, this template includes configuration files for the following tools for use in add-on development and testing (see "additional tools" section for details):
+<br>
 
-* Ruff (pyproject.toml/tool.ruff sections): a Python linter written in Rust. Sections starting with tool.ruff house configuration options for Ruff.
-* Configuration for VS Code. It requires NVDA's repo at the same level as the add-on folder containing your actual source files, with prepared source code (`scons source`). preparing the source code is a step in the instructions for building NVDA itself, see [The NVDA Repository](https://github.com/nvaccess/nvda) for details.
-	* Place the .vscode in this repo within the addon folder, where your add-on source files (will) reside. The settings file within this folder assumes the NVDA repository is within the parent folder of this folder. If your addon folder is within the addonTemplate folder, then your NVDA repository folder needs to also be within the addonTemplate folder, or the source will not be found.
-	* Open the addon folder in VS Code. This should initialize VS Code with the correct settings and provide you with code completion and other VS Code features. 
-	* Press `control+shift+m` after saving a file to search for problems.
-	* Use arrow and tab keys for the autocompletion feature.
-	* Press `control+shift+p` to open the commands palette and search for recommended extensions to install or check if they are installed.
-* Pyright (pyproject.toml/tool.pyright sections): a Python static type checker. Sections starting with tool.pyright house configuration options for Pyright.
+Menu navigation:
 
-## Requirements
+* Up/Down arrows move between items
+* Right arrow or Enter opens a submenu or runs an action
+* Left arrow or Escape goes back to the previous menu level (or closes the dialog if already at the top)
 
-You need the following software to use this code for your NVDA add-on development and packaging:
+<br>
 
-* a Python distribution (3.13 64-bit or later is recommended). Check the [Python Website](https://www.python.org) for Windows Installers.
-* Scons - [Website](https://www.scons.org/) - version 4.10.1 or later. You can install it via PIP.
-* GNU Gettext tools, if you want to have localization support for your add-on - Recommended. Any Linux distro or cygwin have those installed. You can find windows builds [here](https://gnuwin32.sourceforge.net/downlinks/gettext.php).
-* Markdown 3.8.2 or later, if you want to convert documentation files to HTML documents. You can install it via PIP.
-* Optional: additional tools such as linters and type checkers defined in pyproject.toml file.
+The menu always includes:
 
-Note: you may not need these tools in a local build environment; you can use [GitHub Actions](https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions) to build and package your add-ons.
+* **Line Insights** — if exactly one text file is selected, this shows its line count directly on the menu item and speaks it when activated. If no single text file is selected, it reads "Line Insights."
+* **Smart Line Editor** — opens the Smart Line Editor settings dialog (see below).
 
-## Usage
+<br>
 
-### To create a new NVDA add-on using this template:
+When one or more items are selected, the menu also adds:
 
-1. Create an empty folder to hold the files for your add-on.
-2. Copy the folder:
-```
-site_scons
-```
-and the following files, into your new empty folder:
-```
-buildVars.py
-manifest.ini.tpl
-manifest-translated.ini.tpl
-sconstruct
-.gitignore
-.gitattributes
-```
-3. If you intend to use the provided GitHub workflow, also copy the folder:
-```
-.github
-```
-and file:
-```
-.pre-commit-config.yaml
-```
-4. Create an `addon` folder inside your new folder. You will put your code in the usual folders for NVDA extensions, under the `addon` folder. For instance: `globalPlugins`, `synthDrivers`, etc.
-5. In the `buildVars.py` file, change variable `addon_info` with your add-on's information (name, summary, description, version, author, url, source url, license, and license URL). Also, be sure to carefully set the paths contained in the other variables in that file. If you need to use custom Markdown extensions, original add-on interface language is not English, or include custom braille translations tables, be sure to fil out markdown list, base language variable, and braille tables dictioanry, respectively.
-6. Gettext translations must be placed into `addon\locale\<lang>/LC_MESSAGES\nvda.po`.
+* **Content Case Formatter** — submenu with UPPERCASE, lowercase, Title Case, and Headline Case, which rewrite the text content inside selected text files.
+* **Filename Case Formatter** — the same four case options, but applied to the file names themselves rather than their contents.
+* **Quick File Actions** — submenu with Copy Inside, Paste Inside, Paste Append Inside, Delete Inside, and (once you've used one of these at least once) Undo Last Paste or Delete Inside.
+* **Batch Rename Studio** — opens the rename dialog for the selected files.
+* **Line Sorter** — submenu with Ascending A-Z and Descending Z-A, which sort the lines inside selected text files.
 
-#### Add-on manifest specification
+<br>
 
-An add-on manifest generated manually or via `buildVars.py` must include the following information:
+Finally, **Task Shortcuts** is always available at the bottom of the menu, opening your saved favorite transfer tasks.
 
-* Name (string): a unique internal identifier for the add-on. It must use camel case (e.g. someModule). This is also used as part of add-on store to identify the add-on uniquely.
-* Summary (string): name as shown on NVDA's Add-on store.
-* Description (string): a short detailed description about the add-on.
-* Version (string), ideally number.number with an optional third number, denoting major.minor.patch.
-* Changelog (string): changes between previous and current add-on releases.
-* Author (string and an email address): one or more add-on author contact information in the form "name <email@address>".
-* URL (string): a web address where the add-on information can be found such as add-on repository.
-* docFileName (string): name of the documentation file.
-* minimumNVDAVersion (year.major or year.major.minor): the earliest version of NVDA the add-on is compatible with (e.g. 2019.3). Add-ons are expected to use features introduced in this version of NVDA or declare compatibility with it.
-* lastTestedNVDAVersion (year.major or year.major.minor): the latest or last tested version of NVDA the add-on is said to be compatible with (e.g. 2020.3). Add-on authors are expected to declare this value after testing add-ons with the version of NVDA specified.
-* addon_updateChannel (string or None): the update channel for the add-on release.
+<br>
 
-In addition, the following information must be filled out (not used in the manifest but used elsewhere such as add-on store) in buildVars:
+After you close the menu, focus is automatically returned to the Explorer window you were working in.
 
-* sourceURL (string): repository URL for the add-on source code.
-* license (string): the license of the add-on and its source code.
-* licenseURL: the URL for the license file.
+<br>
 
-##### Custom add-on information
+### 2. Content Case Formatter
 
-In addition to the core manifest data, custom add-on information can be specified. 
+Rewrites the actual text *inside* selected files (not the file names). Works on a single selected file, or on every eligible text file inside a selected folder (including subfolders).
 
-###### Braille translation tables
+<br>
 
-Information on custom braille tables must be specified in buildVars under `brailleTables` dictionary as follows:
+Four conversions are offered:
 
-* Table name (string key for a nested dictionary): each `brailleTables` entry is a filename for the included custom braille table placed in `brailleTables` folder inside `addon` folder. This nested dictionary should specify:
-	* displayName (string): the name of the table shown to users and is translatable.
-	* contracted (True/False): is this a contracted braille table (True) or uncontracted (False).
-	* output (True/False): the table can be listed in output table list in NVDA's braille settings.
-	* input (True/False): braille can be entered using this table and listed in input table list in NVDA's braille settings.
+* **UPPERCASE** — converts all text to capital letters.
+* **lowercase** — converts all text to small letters.
+* **Title Case** — capitalizes the first letter of every word.
+* **Headline Case** — capitalizes each significant word per line the way a headline or book title would, while keeping small "minor" words (like "a," "the," "and," "of," "in," "with," etc.) lowercase — except the first and last word of the line, which are always capitalized.
 
-Note: you must fill out this dictionary if at least one custom braille table is included in the add-on. If not, leave the dictionary empty.
+<br>
 
-###### Speech symbol dictionaries
+Only recognized plain-text file types are affected (a large built-in list covering formats like .txt, .md, .py, .js, .html, .css, .json, .csv-like config formats, and many more). RTF files are excluded from content conversion because they use special formatting codes.
 
-Information on custom symbol dictionaries must be specified in buildVars under `symbolDictionaries` dictionary as follows:
+<br>
 
-* Dictionary name (string key for a nested dictionary): each `symbolDictionaries` entry is a name for the included custom symbol dictionary placed in `locale\<language>` folder inside `addon` folder. The file is named `symbols-<dictionary_name>.dic`. This nested dictionary should specify:
-	* displayName (string): the name of the dictionary shown to users and is translatable.
-	* mandatory (True/False): Always enabled (True) or optional and visible in the GUI (False)
+**Safety:** before each file is rewritten, FantasticFiles makes a temporary backup copy. If writing the new content succeeds, the backup is deleted; if anything goes wrong, your original file is left untouched.
 
-Note: you must fill out this dictionary if at least one custom symbol dictionary is included in the add-on. If not, leave the dictionary empty.
+<br>
 
-### To manage documentation files for your addon:
+### 3. Filename Case Formatter
 
-1. Copy the `readme.md` file for your add-on to the first created folder, where you copied `buildVars.py`. You can also copy `style.css` to improve the presentation of HTML documents.
-2. Documentation files (named `readme.md`) must be placed into `addon\doc\<lang>/`.
+The same four case styles (UPPERCASE, lowercase, Title Case, Headline Case) applied to file *names* instead of file content. Only the name portion is changed — the file extension is preserved exactly. Files without an extension are skipped. If a converted name would collide with an existing file, that particular rename is safely skipped rather than overwriting anything.
 
-### To package the add-on for distribution:
+<br>
 
-1. Open a command line, change to the folder that has the `sconstruct` file (usually the root of your add-on development folder) and run the `scons` command. The created add-on, if there were no errors, is placed in the current directory.
-2. You can further customize variables in the `buildVars.py` file.
-3. You can also customize version and update channel information from command line by passing the following switches when running scons:
-	* version: add-on version string of the form major.minor or major.minor.patch (all integers)
-	* channel: update channel (do not use this switch unless you know what you are doing).
-	* dev: suitable for development builds, names the add-on according to current date (yyyymmdd) and sets update channel to "dev".
+### 4. Quick File Actions (Control+Shift+F)
 
-### Additional tools
+A fast way to treat the *contents* of one or more selected text files like a single clipboard operation. Only recognized text files are affected; folders are scanned recursively for eligible files.
 
-The template includes configuration files for use with additional tools such as linters. These include:
+<br>
 
-* Ruff: a Python linter written in Rust (0.4.10 or later, can be installed with PIP).
-* Pyright: a Python static type checker (1.1.402 or later, can be installed with PIP).
+**Step-by-step behavior:**
 
-Read the documentation for the tools you wish to use when building and developing add-ons.
+* **Copy Inside (single tap):** Reads the content of every selected text file and combines it (separated by a blank line between files) onto the Windows clipboard. Reports how many lines and files were copied. Refuses if the combined file size is larger than 15 MB.
+* **Paste Inside (double tap):** Overwrites the entire content of each selected text file with whatever text is currently on the clipboard. A backup of each file's original bytes is kept for the Undo option.
+* **Paste Append Inside (triple tap):** Adds the clipboard text to the end of each selected file's existing content, leaving what was already there in place, and reports the number of lines appended along with the new total line count.
+* **Delete Inside (quadruple tap):** Empties the content of each selected text file, leaving the file itself intact but blank. A backup is kept for Undo.
 
-Note that this template only provides a basic add-on structure and build infrastructure. You may need to adapt it for your specific needs such as using additional tools.
+<br>
 
-If you have any issues please use the NVDA addon list mentioned above.
+**Undo Last Paste or Delete Inside:** Available from the FantasticFiles menu's Quick File Actions submenu after a Paste Inside or Delete Inside has been performed. It restores the exact original bytes of every affected file from an in-memory snapshot. This undo is one-shot and session-only — it is cleared as soon as you perform another Paste/Delete Inside, or when NVDA restarts, so it's meant purely to recover from an accidental extra tap.
+
+<br>
+
+RTF files are handled specially: instead of plain UTF-8 text, FantasticFiles writes proper RTF-formatted content (with Thai-language font/encoding support) so the file remains a valid, openable RTF document.
+
+<br>
+
+### 5. Batch Rename Studio
+
+A dedicated dialog for renaming many files at once, opened from the FantasticFiles menu (or automatically populated with every file inside a selected folder, recursively, if a single folder was selected).
+
+<br>
+
+The dialog has two operation modes:
+
+* **Rename files:** Type text to remove or change in the "Text to remove/change" box. Optionally enable "Use regular expressions" to treat that text as a regex pattern instead of a literal string. Every occurrence of the match is removed from each file name. If a name would become blank, it's replaced with a safe placeholder like "file_1".
+* **Arrange numbers in order:** Adds a sequential number to the front of each file name, in the order shown in the file list. You can pick a preset number format (01, 001, 01., 1., or 1), or choose "Custom" to define your own pattern using a `{n}` placeholder (for example `file_{n}` or `{n:03d}` for zero-padded numbers). A checkbox lets you also strip any number pattern that already exists at the start of the file name before applying the new one.
+
+<br>
+
+Use "Move Up" / "Move Down" while a file is selected in the list to change the order files will be numbered in. A live Preview list always shows exactly what the new file names will look like before you apply anything, and duplicate resulting names are automatically disambiguated with a "_1", "_2" suffix. Clicking Apply performs the actual renames and reports how many succeeded or failed; if a target name already exists on disk, that one file is skipped with an error message rather than overwriting.
+
+<br>
+
+### 6. Line Sorter
+
+Sorts the lines within selected text files alphabetically, either Ascending A-Z or Descending Z-A, from the FantasticFiles menu.
+
+<br>
+
+Sorting is language-aware: lines containing Thai characters are grouped and sorted separately from lines that don't, then the two groups are combined — English/Latin lines first for ascending order (Thai lines first for descending order) — so mixed-language files sort sensibly instead of using a single raw code-point comparison. Line-ending style (Windows CRLF, old-Mac CR, or Unix LF) is detected from the original file and preserved on write. As with the case formatters, a temporary backup is kept during the write and removed only after the sort succeeds.
+
+<br>
+
+### 7. Smart Line Editor (Control+Shift+G, and via the menu)
+
+A powerful tool for inserting, replacing, or removing a specific line (or range of lines) across many text files at once — for example, adding a copyright header to every file in a project, or stripping a specific line number from a batch of logs.
+
+<br>
+
+**Configuring it:** Open "Smart Line Editor" from the FantasticFiles menu to set it up. In the settings dialog you choose:
+
+* **Usage mode** — either "Use a saved preset" (pick from a list of configurations you've saved before) or "Configure once (do not save)" for a one-time setup.
+* **Preview affected lines before applying** — a checkbox that, when enabled, shows you exactly what will change in each file before anything is written.
+* **Action** — Insert, Replace, or Remove.
+* **Line number** — the target line (1-based). For Remove, you can also set a "To line" value to remove a whole range at once.
+* **Leave blank line after removal** — when removing, keep an empty line in place of the removed one instead of shifting later lines up.
+
+<br>
+
+You can save your current settings as a named preset ("Save as New Preset"), update the currently selected preset, or delete a preset you no longer need, all from the same dialog.
+
+<br>
+
+**Running it:** Press Control+Shift+G on a selection of files/folders (or choose the menu item) to apply the saved/last-used configuration. For Insert and Replace, the text currently on the clipboard is what gets written in; make sure you've copied the text you want first. Remove and RTF files: RTF files are skipped by Smart Line Editor since they use special formatting.
+
+<br>
+
+**Preview mode:** If "Preview affected lines before applying" is turned on, running the tool first opens a read-only list showing, for every selected file, exactly which line will be touched and what it currently contains (long lines are truncated with "...truncated" for readability). Press Apply to proceed or Cancel to back out with nothing changed — a safeguard against a wrong line number or preset affecting more files than intended.
+
+<br>
+
+### 8. Task Shortcuts (Windows+F double tap)
+
+A list of your saved, reusable file-transfer jobs, so you don't have to manually set source and destination every time you repeat the same copy or move.
+
+<br>
+
+From the Task Shortcuts dialog you can:
+
+* **Add** a new task — giving it a name, a source path, an optional destination path (leave it blank to always use whatever folder is currently focused in Explorer at the moment you run the task), an action (Copy, Move, or Mirror Copy), and a conflict rule for existing files (Skip, Overwrite, or Rename).
+* **Edit** or **Delete** an existing task.
+* **Move Up / Move Down** to reorder tasks in the list (or use the right-click context menu, which also offers Pin/Unpin so a task always stays at the top).
+
+<br>
+
+Running a task from the Windows+F double-tap menu executes the transfer directly:
+
+* **Copy** — copies the source file or folder contents to the destination.
+* **Move** — moves the source to the destination.
+* **Mirror Copy** — makes the destination folder an exact mirror of the source, deleting anything in the destination that isn't in the source first.
+
+<br>
+
+The conflict rule controls what happens if a file already exists at the destination: **Skip** leaves the existing file alone, **Overwrite** replaces it, and **Rename** automatically adds a "(1)", "(2)", etc. suffix so both files are kept.
+
+<br>
+
+### 9. Transfer Tools / Quick Transporter (Alt+Windows+C)
+
+A tap-based copy/cut/paste workflow that works like a persistent clipboard for files and folders, independent of the Windows clipboard.
+
+<br>
+
+* **Single tap** — marks the current selection as the source for a copy, and announces how many files/folders were marked.
+* **Double tap** — marks the current selection as the source for a move (cut) instead.
+* **Triple tap (or more)** — pastes the previously marked source into the currently focused Explorer folder. If a single folder is selected at the time of pasting, that folder is used as the destination; otherwise the folder currently open in Explorer is used.
+
+<br>
+
+Transfers run in the background so NVDA and Explorer stay responsive, and a success tone plays when the operation completes. If the source and destination turn out to be the same location, or you try to move/copy a folder into itself, the operation is safely refused with a spoken message.
+
+<br>
+
+### 10. Working with Selections and Context
+
+All FantasticFiles hotkeys check that you're in a valid context first — inside File Explorer, or on the Windows Desktop — and politely announce "This function is only available in File Explorer or Desktop" otherwise.
+
+<br>
+
+Selected files/folders are detected using Explorer's own Shell selection information first (reliable even with unusual view types), with a fallback to NVDA's own object navigation if that isn't available. This dual approach means selections are recognized accurately across different Explorer views and the Desktop.
+
+<br>
+
+> **Note on file safety:** Content-modifying operations (case conversion, sorting, Paste/Paste Append/Delete Inside, Smart Line Editor) only ever touch files recognized as plain text from a large built-in extension list. RTF files receive special handling to preserve valid RTF formatting where supported, and are otherwise excluded from operations that don't support them. Where possible, a temporary backup is kept during a write and only removed once the write has succeeded, to protect against partial or failed writes.
+
+<br>
+
+> **Note on regular expressions:** Batch Rename Studio's "Use regular expressions" option uses standard Python regex syntax. If your pattern is invalid, the affected file name is simply left unchanged in the preview rather than causing an error.
+
+<br>
+
+## Support Me
+
+If this tool has made your life easier, consider fueling the next update with a small donation.
+
+<br>
+
+<p align="center">
+  <a href="https://buy.stripe.com/dRm9AU1xQ3Ds22N6VK1VK01">
+    <img src="https://img.shields.io/badge/Donate-Support%20Me-blue?style=for-the-badge&logo=stripe" alt="Support me">
+  </a>
+</p>
+
+<br>
+
+Your support means the world. Let's build something great together
+
+<br>
+
+&copy; 2026 Chai Chaimee NVDA Add-on Released under GNU GPL
